@@ -1,10 +1,12 @@
+<h1 align="center">AirTouch</h1>
+
 <p align="center">
-  <img src="docs/banner.png" alt="AirTouch: touch your computer without touching it" width="100%">
+  <b>Turn any webcam into a touchless mouse and air whiteboard.</b><br>
+  Write in the air with your finger. Click without touching anything. 100% local, zero hardware.
 </p>
 
 <p align="center">
-  <b>Control your mouse and write on a virtual whiteboard with nothing but your hand and a webcam.</b><br>
-  Real-time hand tracking &nbsp;·&nbsp; ~30 FPS on CPU &nbsp;·&nbsp; no special hardware
+  <img src="docs/banner.png" alt="AirTouch — touch your computer without touching it" width="100%">
 </p>
 
 <p align="center">
@@ -12,26 +14,35 @@
   <img src="https://img.shields.io/badge/python-3.12%2B-3776AB" alt="Python 3.12+">
   <img src="https://img.shields.io/badge/MediaPipe-hand%20tracking-FF6F00" alt="MediaPipe">
   <img src="https://img.shields.io/badge/OpenCV-real--time-5C3EE8" alt="OpenCV">
+  <img src="https://img.shields.io/badge/runs-100%25%20local-00C853" alt="100% local">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT License"></a>
+  <img src="https://img.shields.io/github/stars/younespuri/AirTouch?style=social" alt="Stars">
 </p>
 
 <p align="center">
+  <a href="#demo">Demo</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#gestures">Gestures</a> &nbsp;·&nbsp;
   <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
   <a href="#roadmap">Roadmap</a>
 </p>
 
-<!-- Demo: record ~10s of writing, erasing and cursor control, save it as
-     docs/demo.gif, then replace this comment with:  ![demo](docs/demo.gif) -->
+## Demo
+
+<!-- Record ~12s of air-writing + cursor control, save as docs/demo.gif, uncomment next line -->
+<!-- <p align="center"><img src="docs/demo.gif" alt="AirTouch demo" width="720"></p> -->
+
+> Point your finger at the screen and start writing. Pinch to click. Open your hand to erase.
+> Everything runs on your laptop's CPU at ~30 FPS. No cloud, no account, no special camera.
 
 ## Why AirTouch?
 
-- **Two tools, one hand.** A virtual mouse and an air whiteboard, one `TAB` apart.
-- **No special hardware.** Just the webcam you already have.
-- **Feels smooth.** A [One Euro filter](https://gery.casiez.net/1euro/) removes hand tremor without adding lag.
-- **Works at any distance.** Every gesture is measured relative to your hand size.
-- **Built to last.** Modular, unit-tested with CI, and a new mode is one small class.
+- **📝 Two tools, one hand** &mdash; a virtual mouse and an air whiteboard, one `TAB` apart.
+- **🔒 100% local, 100% private** &mdash; no cloud, no telemetry, your webcam feed never leaves your machine.
+- **🎥 No special hardware** &mdash; the laptop webcam you already own is enough.
+- **✨ Feels smooth** &mdash; a [One Euro filter](https://gery.casiez.net/1euro/) removes hand tremor without adding lag.
+- **📏 Works at any distance** &mdash; every gesture is measured relative to your hand size.
+- **🧱 Built to last** &mdash; modular, unit-tested, CI-covered. Adding a new mode is one small class.
 
 ## Quick start
 
@@ -129,6 +140,26 @@ mouse gesture (against a fake mouse). No webcam or model download needed.
 - [ ] Verified macOS and Linux support
 
 Ideas, bug reports and pull requests are welcome; the roadmap is a good place to start. See [CONTRIBUTING.md](CONTRIBUTING.md) to get set up.
+
+## Who is this for?
+
+- **Presenters** who want to annotate a slide mid-sentence without picking up a stylus.
+- **Teachers and streamers** drawing on top of their camera feed.
+- **Accessibility** &mdash; anyone who finds a trackpad or mouse painful to use.
+- **Builders and hackers** who want a clean, hackable base for gesture-driven interfaces.
+- **Students of computer vision** &mdash; the whole pipeline is <2000 lines of Python with tests.
+
+## FAQ
+
+**Does it work without an internet connection?** Yes. Everything &mdash; model, inference, cursor control &mdash; runs locally.
+
+**Is my webcam feed sent anywhere?** No. There is no network call at runtime. Audit the code; it's small.
+
+**Which operating systems are supported?** Windows 11 is tested and verified. macOS and Linux should work (same stack), community reports welcome.
+
+**How fast is it?** ~30 FPS on a mid-range laptop CPU. No GPU required.
+
+**Can I use my phone camera?** Yes, with any virtual-webcam app (DroidCam, EpocCam, Iriun). Pass `--camera <index>`.
 
 ## License
 
