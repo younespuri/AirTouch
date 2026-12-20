@@ -1,8 +1,8 @@
 """AirTouch: gesture-controlled virtual mouse and air whiteboard.
 
 Run:
-    python main.py                    # start in virtual-mouse mode
-    python main.py --mode whiteboard  # start in whiteboard mode
+    python main.py                    # start in whiteboard mode
+    python main.py --mode mouse       # start in virtual-mouse mode
     python main.py --camera 1         # use a different webcam
 
 Keys:
@@ -14,11 +14,9 @@ Keys:
 import argparse
 import time
 
-import cv2
+from contextlib import ExitStack
+from pathlib import Path
 
-from airtouch.hand_tracking import HandTracker
-from airtouch.hud import render as render_hud
-from airtouch.modes import MouseMode, WhiteboardMode
 from config import Config
 
 
@@ -28,7 +26,7 @@ def parse_args():
     p.add_argument("--width", type=int, default=None, help="capture width")
     p.add_argument("--height", type=int, default=None, help="capture height")
     p.add_argument("--mode", choices=["mouse", "whiteboard"], default="whiteboard",
-                   help="mode to start in")
+                   help="mode to start in (default: whiteboard)")
     return p.parse_args()
 
 
@@ -42,31 +40,62 @@ def main():
     if args.height:
         cfg.frame_height = args.height
 
-    cam = cv2.VideoCapture(cfg.camera_index)
-    if not cam.isOpened():
-        raise SystemExit("[ERROR] Could not open camera. Try a different index: --camera 1")
-    cam.set(cv2.CAP_PROP_FRAME_WIDTH, cfg.frame_width)
-    cam.set(cv2.CAP_PROP_FRAME_HEIGHT, cfg.frame_height)
+    try:
+        import cv2
+        from airtouch.hand_tracking import HandTracker
+        from airtouch.modes import MouseMode, WhiteboardMode
+    except ModuleNotFoundError as exc:
+        raise SystemExit(
+            f"[ERROR] Missing module {exc.name!r}. In this environment, run: "
+            "python -m pip install -r requirements.txt"
+        ) from None
 
-    tracker = HandTracker(cfg)
-    modes = [MouseMode(cfg), WhiteboardMode(cfg)]
-    idx = 0 if args.mode == "mouse" else 1
+    if not Path(cfg.model_path).is_file():
+        raise SystemExit(
+            f"[ERROR] Missing {cfg.model_path}. From the AirTouch directory, "
+            "run: python download_model.py"
+        )
 
+    with ExitStack() as cleanup:
+        cam = cv2.VideoCapture(cfg.camera_index)
+        cleanup.callback(cam.release)
+        if not cam.isOpened():
+            raise SystemExit(
+                f"[ERROR] Cannot open camera {cfg.camera_index}. Check camera permissions, "
+                "close other camera apps and try a different index with --camera."
+            )
+        cam.set(cv2.CAP_PROP_FRAME_WIDTH, cfg.frame_width)
+        cam.set(cv2.CAP_PROP_FRAME_HEIGHT, cfg.frame_height)
+
+        tracker = HandTracker(cfg)
+        cleanup.callback(tracker.close)
+        modes = [MouseMode(cfg), WhiteboardMode(cfg)]
+        for mode in modes:
+            cleanup.callback(mode.reset)
+        run_loop(cfg, args.mode, cam, tracker, modes)
+    print("AirTouch stopped")
+
+
+def run_loop(cfg, start_mode, cam, tracker, modes):
+    import cv2
+    from airtouch.hud import render as render_hud
+
+    idx = 0 if start_mode == "mouse" else 1
     window = "AirTouch"
     cv2.namedWindow(window, cv2.WINDOW_NORMAL)
-    cv2.resizeWindow(window, cfg.frame_width, cfg.frame_height)
-
-    paused = False
-    prev_t = time.monotonic()
-    fps = 0.0
-
-    print("AirTouch running.  TAB=switch  SPACE=pause  Q=quit")
     try:
+        cv2.resizeWindow(window, cfg.frame_width, cfg.frame_height)
+        paused = False
+        prev_t = time.monotonic()
+        fps = 0.0
+        print("AirTouch running.  TAB=switch  SPACE=pause  Q=quit")
         while True:
             ok, frame = cam.read()
             if not ok:
-                print("[ERROR] camera read failed")
-                break
+                raise SystemExit(
+                    f"[ERROR] Camera {cfg.camera_index} stopped delivering frames. "
+                    "Reconnect the camera or restart the virtual camera feed."
+                )
             if cfg.flip_horizontal:
                 frame = cv2.flip(frame, 1)
 
@@ -100,12 +129,7 @@ def main():
             elif key != 255:
                 mode.handle_key(key)
     finally:
-        for m in modes:
-            m.reset()
-        cam.release()
-        tracker.close()
         cv2.destroyAllWindows()
-        print("AirTouch stopped")
 
 
 if __name__ == "__main__":

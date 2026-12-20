@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>Turn any webcam into a touchless mouse and air whiteboard.</b><br>
-  Write in the air with your finger. Click without touching anything. 100% local, zero hardware.
+  Write in the air with your finger. Click without touching anything. Runs locally with a webcam.
 </p>
 
 <p align="center">
@@ -46,15 +46,38 @@
 
 ## Quick start
 
+Use Python 3.12+ and run the commands from the project directory. On Windows,
+you can inspect the controls before installing any packages.
+
 ```bash
 git clone https://github.com/younespuri/AirTouch.git
 cd AirTouch
-pip install -r requirements.txt
+python main.py --help
+python -m venv .venv
+```
+
+Activate the environment with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell
+or `source .venv/bin/activate` in Bash. Then run:
+
+```bash
+python -m pip install -r requirements.txt
 python download_model.py    # one-time, ~7.5 MB hand model
 python main.py
 ```
 
-Raise one finger and write in the air. Open your hand to erase. Press `TAB` to take over your mouse.
+AirTouch starts in **whiteboard mode**. Raise one index finger to draw.
+To test your first click, open a blank document, press `TAB` in AirTouch,
+point at the document and briefly pinch your thumb and index finger together,
+then release. Holding the pinch starts a drag. Press `SPACE` in AirTouch to pause.
+
+### If startup fails
+
+| Symptom | What to check |
+| --- | --- |
+| Missing module | Use the same Python interpreter for installation and launch. On Windows, try `.\.venv\Scripts\python.exe -m pip check`. |
+| Missing model | Run `python download_model.py` once from the project directory. If the model is already there, check your working directory first. |
+| Cannot open camera | Check OS camera permissions, close competing apps and try `python main.py --camera 1`. |
+| No frames from a virtual camera | Start the feed in the camera app before launching AirTouch. |
 
 > **Tip:** press `B` to dim the camera so your writing glows, and `SPACE` to pause at any time.
 
